@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Image Gallery</title>
+
+<style>
+/* ===== RESET ===== */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: Arial, sans-serif;
+}
+
+body {
+  background: #f4f4f4;
+  padding: 20px;
+}
+
+/* ===== FILTER BUTTONS ===== */
+.filters {
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+.filters button {
+  padding: 10px 15px;
+  margin: 5px;
+  border: none;
+  background: #333;
+  color: white;
+  cursor: pointer;
+  border-radius: 6px;
+  transition: 0.3s;
+}
+
+.filters button:hover {
+  background: #555;
+}
+
+/* ===== GALLERY GRID ===== */
+.gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 15px;
+}
+
+.gallery img {
+  width: 100%;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: transform 0.3s, filter 0.3s;
+}
+
+.gallery img:hover {
+  transform: scale(1.05);
+  filter: brightness(0.8);
+}
+
+/* ===== LIGHTBOX ===== */
+.lightbox {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: none;
+  background: rgba(0,0,0,0.9);
+  align-items: center;
+  justify-content: center;
+}
+
+.lightbox img {
+  max-width: 90%;
+  max-height: 80%;
+  border-radius: 10px;
+}
+
+.lightbox.active {
+  display: flex;
+}
+
+/* ===== NAV BUTTONS ===== */
+.nav-btn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 30px;
+  color: white;
+  background: rgba(0,0,0,0.5);
+  border: none;
+  padding: 10px 15px;
+  cursor: pointer;
+}
+
+.prev { left: 20px; }
+.next { right: 20px; }
+
+/* ===== CLOSE BUTTON ===== */
+.close {
+  position: absolute;
+  top: 20px;
+  right: 30px;
+  font-size: 35px;
+  color: white;
+  cursor: pointer;
+}
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 600px) {
+  .nav-btn {
+    font-size: 20px;
+    padding: 8px 12px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<!-- ===== FILTER BUTTONS ===== -->
+<div class="filters">
+  <button onclick="filterImages('all')">All</button>
+  <button onclick="filterImages('nature')">Nature</button>
+  <button onclick="filterImages('city')">City</button>
+</div>
+
+<!-- ===== GALLERY ===== -->
+<div class="gallery" id="gallery">
+  <img src="https://picsum.photos/id/1015/400/300" data-category="nature">
+  <img src="https://picsum.photos/id/1011/400/300" data-category="nature">
+  <img src="https://picsum.photos/id/1016/400/300" data-category="nature">
+  <img src="https://picsum.photos/id/1012/400/300" data-category="city">
+  <img src="https://picsum.photos/id/1013/400/300" data-category="city">
+  <img src="https://picsum.photos/id/1014/400/300" data-category="city">
+</div>
+
+<!-- ===== LIGHTBOX ===== -->
+<div class="lightbox" id="lightbox">
+  <span class="close" onclick="closeLightbox()">&times;</span>
+  <button class="nav-btn prev" onclick="changeImage(-1)">❮</button>
+  <img id="lightbox-img">
+  <button class="nav-btn next" onclick="changeImage(1)">❯</button>
+</div>
+
+<script>
+const images = document.querySelectorAll(".gallery img");
+const lightbox = document.getElementById("lightbox");
+const lightboxImg = document.getElementById("lightbox-img");
+
+let currentIndex = 0;
+
+/* ===== OPEN LIGHTBOX ===== */
+images.forEach((img, index) => {
+  img.addEventListener("click", () => {
+    lightbox.classList.add("active");
+    lightboxImg.src = img.src;
+    currentIndex = index;
+  });
+});
+
+/* ===== CLOSE LIGHTBOX ===== */
+function closeLightbox() {
+  lightbox.classList.remove("active");
+}
+
+/* ===== NAVIGATION ===== */
+function changeImage(step) {
+  currentIndex += step;
+
+  if (currentIndex < 0) currentIndex = images.length - 1;
+  if (currentIndex >= images.length) currentIndex = 0;
+
+  lightboxImg.src = images[currentIndex].src;
+}
+
+/* ===== FILTER ===== */
+function filterImages(category) {
+  images.forEach(img => {
+    if (category === "all" || img.dataset.category === category) {
+      img.style.display = "block";
+    } else {
+      img.style.display = "none";
+    }
+  });
+}
+
+/* ===== CLOSE ON BACKGROUND CLICK ===== */
+lightbox.addEventListener("click", e => {
+  if (e.target === lightbox) closeLightbox();
+});
+</script>
+
+</body>
+</html>
